@@ -2,6 +2,12 @@
   "schema": 1,
   "tools": [
     {
+      "id": "com.matiq.canvas",
+      "name": "Canvas",
+      "repository": "https://github.com/GoMatiQ-inc/matiq-canvas",
+      "manifest": "prototype/manifest.json"
+    },
+    {
       "id": "com.matiq.companion",
       "name": "MatiQ Companion",
       "repository": "https://github.com/GoMatiQ-inc/matiq-companion",
