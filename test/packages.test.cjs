@@ -339,3 +339,16 @@ test('workspace guard accepts canonical file identity and rejects another frame/
  contents.mainFrame.url='https://example.com/';await assert.rejects(guard(event),/local application/);
  contents.mainFrame.url=require('node:url').pathToFileURL(path.join(root,'src/tool.cjs')).href;await assert.rejects(guard(event),/not the installed/);
 });
+
+test('transient Windows registry sharing errors do not leave an uninstalled tool registered',async t=>{
+ const root=await fixture(t),s=store(root);await s.install(await packed(root));const rename=fs.rename,platform=Object.getOwnPropertyDescriptor(process,'platform');let attempts=0;
+ Object.defineProperty(process,'platform',{...platform,value:'win32'});
+ fs.rename=async(from,to)=>{if(to===s.file&&attempts++<2)throw Object.assign(Error('Transient Windows registry sharing lock'),{code:'EPERM'});return rename(from,to);};
+ try{await s.uninstall(manifest.id);assert.equal((await s.state()).tools[manifest.id],undefined);assert.equal(attempts,3);}finally{fs.rename=rename;Object.defineProperty(process,'platform',platform);}
+});
+
+for(const [platform,attempts] of [['win32',6],['linux',1]])test(platform+': persistent registry errors preserve installed state and remain visible',async t=>{
+ const root=await fixture(t),s=store(root);await s.install(await packed(root));const before=await s.state(),rename=fs.rename,descriptor=Object.getOwnPropertyDescriptor(process,'platform');let calls=0;
+ Object.defineProperty(process,'platform',{...descriptor,value:platform});fs.rename=async(from,to)=>{if(to===s.file){calls++;throw Object.assign(Error('Registry remains locked; retry after restoring access'),{code:'EPERM'});}return rename(from,to);};
+ try{await assert.rejects(s.uninstall(manifest.id),/Registry remains locked/);assert.equal(calls,attempts);assert.deepEqual(await s.state(),before);assert.equal(s.busy,false);assert(!(await fs.readdir(path.dirname(s.file))).some(name=>name.endsWith('.tmp')));}finally{fs.rename=rename;Object.defineProperty(process,'platform',descriptor);}
+});

@@ -16,7 +16,14 @@ async function atomicJSON(file, value) {
       mode: 0o600,
       flag: "wx",
     });
-    await fs.rename(tmp, file);
+    for (let attempt = 0; ; attempt++) {
+      try { await fs.rename(tmp, file); break; }
+      catch (error) {
+        if (process.platform !== "win32" || !["EPERM", "EACCES", "EBUSY"].includes(error.code) || attempt >= 5) throw error;
+        // Windows file scanners/readers can briefly hold a sharing lock; never remove the live registry.
+        await new Promise(resolve => setTimeout(resolve, 20 * 2 ** attempt));
+      }
+    }
   } finally {
     await fs.rm(tmp, { force: true });
   }
