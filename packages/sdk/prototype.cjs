@@ -444,8 +444,12 @@ async function main(args, root = process.cwd()) {
       by: value("--by"),
       text: value("--approval-text"),
     });
-  if (command === "check") return approval(root, options);
-  throw Error("Use prototype init, register, build, suite, approve or check.");
+  if (command === "authorize-production")
+    return require("./production.cjs").authorize(root, {...options,
+      revision:value("--approval-commit"), by:value("--by"), text:value("--authorization-text")});
+  if (command === "check") return args.includes("--production")
+    ? require("./production.cjs").check(root, options) : approval(root, options);
+  throw Error("Use prototype init, register, build, suite, approve, authorize-production or check.");
 }
 module.exports = {
   init,

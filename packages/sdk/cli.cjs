@@ -176,7 +176,7 @@ async function main(args) {
     console.log("Tool manifest and entry files are valid.");
     return;
   }
-  if (command === "pack-app" || command === "pack") await prototype.approval(root);
+  if (command === "pack-app" || command === "pack") await require("./production.cjs").releaseAuthorization(root);
   if (command === "pack-app") {
     if (!process.env.MATIQ_TOOL_SIGNING_KEY) throw Error("Supply MATIQ_TOOL_SIGNING_KEY through the release signing environment.");
     const result = await require("./package-app.cjs").packApp({

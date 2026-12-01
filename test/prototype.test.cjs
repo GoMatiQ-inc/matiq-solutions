@@ -268,3 +268,65 @@ test("exports shared setup preview scripts into both the suite and tool shell wi
     await assert.rejects(fs.access(path.join(directory, "native-helper.cjs")), {code: "ENOENT"});
   }
 });
+
+const production = require('../packages/sdk/production.cjs');
+const {execFileSync} = require('node:child_process');
+async function approvedHistory(t) {
+  const f = await fixture(t);
+  await p.init(f.tool, {suite:f.suite});
+  await p.build(f.tool, {shell:f.shell});
+  await p.approve(f.tool, {shell:f.shell, by:'Fixture owner', text:'Fixture-only design approval'});
+  await fs.writeFile(path.join(f.tool,'.gitignore'), '.prototype/\nprototype/*.local.json\n');
+  const git = (...args) => execFileSync('git', args, {cwd:f.tool,encoding:'utf8'}).trim();
+  git('init','--quiet'); git('add','.');
+  git('-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','--quiet','-m','Record fixture approval');
+  return {...f,git,revision:git('rev-parse','HEAD')};
+}
+const authorization = f => ({shell:f.shell,revision:f.revision,by:'Fixture owner',text:'Fixture-only instruction to finish production and release'});
+test('production authorization preserves strict design approval and binds all implementation source', async t => {
+  const f = await approvedHistory(t);
+  const original = await fs.readFile(path.join(f.tool,'prototype/approval.json'));
+  await production.releaseAuthorization(f.tool,{shell:f.shell});
+  await fs.appendFile(path.join(f.tool,'src/style.css'),'/* production implementation */');
+  await assert.rejects(p.approval(f.tool,{shell:f.shell}),/missing or stale/);
+  await assert.rejects(production.authorize(f.tool,authorization(f)),/Build\/register/);
+  await p.build(f.tool,{shell:f.shell});
+  await assert.rejects(production.authorize(f.tool,{...authorization(f),text:''}),/actual owner/);
+  await production.authorize(f.tool,authorization(f));
+  await production.releaseAuthorization(f.tool,{shell:f.shell});
+  assert.deepEqual(await fs.readFile(path.join(f.tool,'prototype/approval.json')),original);
+  await assert.rejects(p.approval(f.tool,{shell:f.shell}),/missing or stale/);
+  await fs.mkdir(path.join(f.tool,'native'));
+  await fs.writeFile(path.join(f.tool,'native/engine.rs'),'// untracked implementation');
+  await assert.rejects(production.check(f.tool,{shell:f.shell}),/stale/);
+  await production.authorize(f.tool,authorization(f));
+  f.git('add','native/engine.rs');
+  await production.check(f.tool,{shell:f.shell});
+  await fs.appendFile(path.join(f.tool,'native/engine.rs'),' changed');
+  await assert.rejects(production.check(f.tool,{shell:f.shell}),/stale/);
+});
+test('production authorization rejects substituted approval, wrong baseline and changed tool version', async t => {
+  const f = await approvedHistory(t);
+  await assert.rejects(production.authorize(f.tool,{...authorization(f),revision:'HEAD'}),/full immutable/);
+  await production.authorize(f.tool,authorization(f));
+  const manifest = path.join(f.tool,'matiq-tool.json');
+  const value = JSON.parse(await fs.readFile(manifest));
+  await fs.writeFile(manifest,JSON.stringify({...value,version:'0.2.0'}));
+  await assert.rejects(production.check(f.tool,{shell:f.shell}),/stale/);
+  await fs.writeFile(manifest,JSON.stringify(value));
+  await fs.writeFile(path.join(f.tool,'prototype/approval.json'),'{}');
+  await assert.rejects(production.check(f.tool,{shell:f.shell}),/Preserve the actual/);
+});
+
+test('production receipt cannot substitute a later commit or alter its baseline hash', async t => {
+  const f = await approvedHistory(t);
+  await fs.writeFile(path.join(f.tool,'implementation.txt'),'production implementation');
+  f.git('add','implementation.txt');
+  f.git('-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','--quiet','-m','Implement fixture');
+  await assert.rejects(production.authorize(f.tool,{...authorization(f),revision:f.git('rev-parse','HEAD')}),/commit that recorded approval/);
+  await production.authorize(f.tool,authorization(f));
+  const file = path.join(f.tool,'prototype/production.json');
+  const receipt = JSON.parse(await fs.readFile(file));
+  await fs.writeFile(file,JSON.stringify({...receipt,prototypeApprovalHash:'0'.repeat(64)}));
+  await assert.rejects(production.check(f.tool,{shell:f.shell}),/stale/);
+});
