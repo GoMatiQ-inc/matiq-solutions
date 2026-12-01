@@ -72,7 +72,7 @@ matiq-tool prototype check
 
 Set `MATIQ_SOLUTIONS_PROTOTYPE` to the local suite checkout instead of repeating `--suite`. Without a suite checkout, create still makes a draft prototype; registration remains required before approval. `prototype/manifest.json`, `bridge.js`, explicit mock module overrides and the approval record belong in the tool repo. `prototype/tools.json` belongs in the suite and contains repository metadata only; local checkout paths and generated `.prototype/` output are ignored. `prototype build --suite` automatically registers the tool and rebuilds the suite artifact. Do not commit export copies.
 
-Feedback is not permission to implement. Only record approval after the owner explicitly requests application of the reviewed design. Changed renderer, bridge, manifest or shared-shell files invalidate that approval. `pack` and `pack-app`, and the generated tool's prestart/prepackage checks, require current approval. This is an auditable workflow gate, not an identity or authorization service. Existing signed releases remain unchanged. Browser prototype tests do not qualify native capture, inference, installers or OS grants.
+Feedback is not permission to implement. Only record approval after the owner explicitly requests application of the reviewed design. Changed renderer, bridge, manifest or shared-shell files invalidate that approval. `prototype check` always checks the exact reviewed design. `pack` and `pack-app` require current approval or the separately recorded production authorization described below. This is an auditable workflow gate, not an identity or authorization service. Existing signed releases remain unchanged. Browser prototype tests do not qualify native capture, inference, installers or OS grants.
 
 ### Prompt for a new tool build
 
@@ -81,6 +81,15 @@ Paste [NEW_TOOL_PROMPT.md](NEW_TOOL_PROMPT.md), then append the tool brief witho
 ### Compact suite navigation (SDK 0.1.6)
 
 The suite owns the compact top bar, installed-app launcher and unified Solutions Settings tabs. Tool names in that bar omit the MatiQ prefix. Keep native page buttons inside `.sidebar nav`; the suite connects those existing controls to its top bar. Mark non-sidebar controls with `data-matiq-nav`. Mark the tool’s settings control `data-matiq-settings` (existing `data-page="settings"`, `#settings-nav` and Settings-labelled sidebar buttons remain compatible). Page buttons should reflect selection with `.active` or `aria-current="page"`. Do not create a second tool UI or replace its narrow IPC API. The shell’s `navigation.cjs` validates navigation indices and invokes only existing controls. Hosted gear navigation opens the real settings page inside the tool’s Solutions Settings section. Tools without settings receive an explicit empty state. Standalone shell behavior stays available for independent use.
+
+After actual design approval and an explicit instruction to implement/release, preserve the original `prototype/approval.json` and its Git history. Build/register both current shell previews, then record the existing production instruction separately:
+
+```sh
+matiq-tool prototype authorize-production --approval-commit FULL_APPROVAL_RECORD_COMMIT --by "Owner" --authorization-text "Actual explicit production/release instruction"
+matiq-tool prototype check --production
+```
+
+Commit `prototype/production.json` with the tool source. It binds the immutable original approval commit, unchanged approval record, tool ID/version, current renderer/shared shells and implementation source. Nonignored untracked files are included; generated exports remain ignored. Changed source requires rebuilding previews and refreshing this receipt within the owner's authorized scope. For approved production work, use `prototype check --production` in prestart/prepackage. This receipt does not approve a new design, replace owner review, prove identity, or replace native/release qualification. Never synthesize either owner instruction in CI.
 
 SDK 0.1.5 also adds the generated-output and local-registration ignore rules automatically for new and initialized tools, and protects the suite’s local checkout map. Existing approved source and prototype bridges are not overwritten. Use the same explicit shared-shell path when building/checking an existing tool against a different installed shell version. CI packaging must restore the matching registered suite checkout before checking an existing approval; never synthesize an owner approval in CI.
 
