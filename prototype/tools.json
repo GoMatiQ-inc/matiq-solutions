@@ -15,8 +15,8 @@
     },
     {
       "id": "com.matiq.guides",
-      "name": "Copycat",
-      "repository": "https://github.com/GoMatiQ-inc/matiq-copycat",
+      "name": "Walkthru",
+      "repository": "https://github.com/GoMatiQ-inc/matiq-walkthru",
       "manifest": "prototype/manifest.json"
     },
     {
