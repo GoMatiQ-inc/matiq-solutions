@@ -1,8 +1,8 @@
 {
   "signed": {
     "schema": 1,
-    "sequence": 1796172833188,
-    "expires": "2026-12-09T00:53:53.188Z",
+    "sequence": 1796186709304,
+    "expires": "2026-12-09T04:45:09.304Z",
     "tools": [
       {
         "schema": 1,
@@ -70,9 +70,9 @@
       {
         "schema": 1,
         "id": "com.matiq.guides",
-        "name": "MatiQ Copycat",
+        "name": "MatiQ Walkthru",
         "description": "Capture, edit and export illustrated workflow guides locally.",
-        "version": "0.1.24",
+        "version": "0.1.25",
         "capabilities": [
           "files",
           "computer"
@@ -85,12 +85,12 @@
         ],
         "packages": {
           "darwin-arm64": {
-            "url": "https://github.com/GoMatiQ-inc/matiq-copycat/releases/download/v0.1.24/MatiQ-Copycat-0.1.24-darwin-arm64.mqt",
-            "bytes": 2579913,
-            "sha256": "9a232f170b85f11cfcc4fd7c11de5f68a3d229c6452a57bbbd885b6b3777ff64"
+            "url": "https://github.com/GoMatiQ-inc/matiq-walkthru/releases/download/v0.1.25/MatiQ-Copycat-0.1.25-darwin-arm64.mqt",
+            "bytes": 2581032,
+            "sha256": "413331a97ec54408fd3b365da6f95d7617aabee4ea1bbde3e709e0a848d7519d"
           }
         },
-        "source": "https://github.com/GoMatiQ-inc/matiq-copycat",
+        "source": "https://github.com/GoMatiQ-inc/matiq-walkthru",
         "license": "MatiQ source-available — no paid redistribution"
       },
       {
@@ -121,5 +121,5 @@
     ]
   },
   "publisher": "matiq-solutions-release-v1",
-  "signature": "iVv5fkYLK0gBpMrTVP9CdEVSUktBdO0I3fdjtv7FeDl/Yvk7gLVKxdzakaRkk2dRL15i5zKKz8qAiVMwpW/XCg=="
+  "signature": "BNwtJDe+IFQgTSBXxqk8obdXG0XOT2QxCm3HcROyLCiAYVCz4o3pVTHzNJG6beLBGHZGMjNsztW5BCdvpQcYBA=="
 }
