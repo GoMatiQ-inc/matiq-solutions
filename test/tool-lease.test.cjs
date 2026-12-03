@@ -25,3 +25,13 @@ test("damaged ownership and abandoned recovery fail visibly",async t=>{
 });
 
 test("lease accepts every valid manifest ID",async t=>{for(const id of ["com.matiq.3dcanvas","my-tool"]){const options=await fixture(t),lease=await acquireToolLease({...options,id});await lease.release();}});
+
+test("a recycled live PID cannot keep an old tool locked",async t=>{
+ const options=await fixture(t),file=path.join(options.root,options.id+".json");
+ await fs.writeFile(file,JSON.stringify({pid:process.pid,owner:"terminated app",nonce:"old-session"}));
+ // The current process is alive, but it did not exist when this lock was written.
+ await fs.utimes(file,new Date(0),new Date(0));
+ const results=await Promise.allSettled([acquireToolLease(options),acquireToolLease(options)]);
+ assert.equal(results.filter(r=>r.status==="fulfilled").length,1,"Exactly one new owner must recover the recycled PID");
+ await results.find(r=>r.status==="fulfilled").value.release();
+});

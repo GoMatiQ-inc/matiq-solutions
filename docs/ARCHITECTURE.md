@@ -17,7 +17,7 @@ A native tool build includes its `matiq-tool.json`. After standalone signing and
 
 The marketplace registry contains only tool IDs and repository references. A protected main-branch workflow verifies each repository's signed native descriptors, requires package assets in that exact versioned release, and publishes a signed expiring catalog to a dedicated metadata branch. Marketplace refresh does not fetch implementations. New registered tools appear after their first qualified stable release; installed tools follow compatible later releases.
 
-Tool hosts share a per-user ownership record per tool ID. They cannot concurrently own native hooks or local writers for the same tool. A live owner blocks another host. Dead owners are recovered under an exclusive recovery mutex; corrupt ownership requires visible operator recovery. The standalone Voice and Companion launch paths must adopt this same runtime helper before their suite releases qualify.
+Tool hosts share a per-user ownership record per tool ID. They cannot concurrently own native hooks or local writers for the same tool. A live owner blocks another host. A process created after its ownership record cannot be that record's owner; recycled PIDs are recovered under the same exclusive mutex as dead owners. Unverifiable process identity and corrupt ownership require visible operator recovery. The standalone Voice and Companion launch paths must adopt this same runtime helper before their suite releases qualify.
 
 ### Compact suite chrome
 
