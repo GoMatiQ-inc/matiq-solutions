@@ -1,15 +1,15 @@
 {
   "signed": {
     "schema": 1,
-    "sequence": 1796322691100,
-    "expires": "2026-12-10T18:31:31.100Z",
+    "sequence": 1796346672347,
+    "expires": "2026-12-11T01:11:12.347Z",
     "tools": [
       {
         "schema": 1,
         "id": "com.matiq.voice",
         "name": "MatiQ Voice",
         "description": "Local dictation and meeting notes, with speech kept on your device.",
-        "version": "0.3.15",
+        "version": "0.3.16",
         "capabilities": [
           "microphone",
           "system-audio",
@@ -26,9 +26,9 @@
         ],
         "packages": {
           "darwin-arm64": {
-            "url": "https://github.com/GoMatiQ-inc/matiq-voice/releases/download/v0.3.15/MatiQ-Voice-0.3.15-darwin-arm64.mqt",
-            "bytes": 14719558,
-            "sha256": "1f5a5648ee35661c22d637b4dab1ff1d65e462480b67d62871b2d91518f11f63"
+            "url": "https://github.com/GoMatiQ-inc/matiq-voice/releases/download/v0.3.16/MatiQ-Voice-0.3.16-darwin-arm64.mqt",
+            "bytes": 14722447,
+            "sha256": "d7a5e38bb40afb8200cc03ea4f09abb26e23cb7d49db6c088443a18d051424ba"
           }
         },
         "source": "https://github.com/GoMatiQ-inc/matiq-voice",
@@ -121,5 +121,5 @@
     ]
   },
   "publisher": "matiq-solutions-release-v1",
-  "signature": "Nav203zxDTj3D57y+egePSCjFxwiG1132yWjBmccpXt4gel5lhUb1T/EMRhyodHKQNct00OlDqyA3G3P1iT0Aw=="
+  "signature": "kOLXG/sx3MSTkrs4VRdmos4ktleKb7zYaimQgXcOhOb/Wcv+HaV63ltQYATqWE3tEWki8+HFywrSOYysblLYCA=="
 }
