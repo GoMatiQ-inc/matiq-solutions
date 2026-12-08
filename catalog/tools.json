@@ -14,5 +14,9 @@
   {
     "id": "com.matiq.schema",
     "repository": "GoMatiQ-inc/matiq-schema"
+  },
+  {
+    "id": "com.matiq.canvas",
+    "repository": "GoMatiQ-inc/matiq-canvas"
   }
 ]
