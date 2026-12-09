@@ -1,15 +1,15 @@
 {
   "signed": {
     "schema": 1,
-    "sequence": 1796840804106,
-    "expires": "2026-12-16T18:26:44.106Z",
+    "sequence": 1796854904650,
+    "expires": "2026-12-16T22:21:44.650Z",
     "tools": [
       {
         "schema": 1,
         "id": "com.matiq.voice",
         "name": "MatiQ Voice",
         "description": "Local dictation and meeting notes, with speech kept on your device.",
-        "version": "0.3.16",
+        "version": "0.3.17",
         "capabilities": [
           "microphone",
           "system-audio",
@@ -26,9 +26,9 @@
         ],
         "packages": {
           "darwin-arm64": {
-            "url": "https://github.com/GoMatiQ-inc/matiq-voice/releases/download/v0.3.16/MatiQ-Voice-0.3.16-darwin-arm64.mqt",
-            "bytes": 14722447,
-            "sha256": "d7a5e38bb40afb8200cc03ea4f09abb26e23cb7d49db6c088443a18d051424ba"
+            "url": "https://github.com/GoMatiQ-inc/matiq-voice/releases/download/v0.3.17/MatiQ-Voice-0.3.17-darwin-arm64.mqt",
+            "bytes": 14723082,
+            "sha256": "ce09cc19e41819505da820be0bfd5379a1455ad5b1a87cea7ad5bafa0cf8e05b"
           }
         },
         "source": "https://github.com/GoMatiQ-inc/matiq-voice",
@@ -39,7 +39,7 @@
         "id": "com.matiq.companion",
         "name": "MatiQ Companion",
         "description": "Chat with local models, attach files and choose the tools each conversation can use.",
-        "version": "0.1.5",
+        "version": "0.1.6",
         "capabilities": [
           "files",
           "network",
@@ -54,14 +54,14 @@
         ],
         "packages": {
           "darwin-arm64": {
-            "url": "https://github.com/GoMatiQ-inc/matiq-companion/releases/download/v0.1.5/MatiQ-Companion-0.1.5-darwin-arm64.mqt",
-            "bytes": 89446099,
-            "sha256": "9917b99cb7466246e3fbbb21297a05dbe748849c8d78140effbe64ec8a73495a"
+            "url": "https://github.com/GoMatiQ-inc/matiq-companion/releases/download/v0.1.6/MatiQ-Companion-0.1.6-darwin-arm64.mqt",
+            "bytes": 89446742,
+            "sha256": "6c5fc18cdb25723d308b3e5ef14fa9764bcb0b2171ab06e07a84d41bc2d81a62"
           },
           "darwin-x64": {
-            "url": "https://github.com/GoMatiQ-inc/matiq-companion/releases/download/v0.1.5/MatiQ-Companion-0.1.5-darwin-x64.mqt",
-            "bytes": 101893268,
-            "sha256": "0559914e3ccecc083b26ccb1d370fc30bebfc98c9cb46be46f38dcdb44414257"
+            "url": "https://github.com/GoMatiQ-inc/matiq-companion/releases/download/v0.1.6/MatiQ-Companion-0.1.6-darwin-x64.mqt",
+            "bytes": 101893885,
+            "sha256": "defefd916ea1fca0ff20f4783032da2c00ff57f281ab03b4b84148609ee3e092"
           }
         },
         "source": "https://github.com/GoMatiQ-inc/matiq-companion",
@@ -121,5 +121,5 @@
     ]
   },
   "publisher": "matiq-solutions-release-v1",
-  "signature": "Yek/UkaHtUMmvsvED3YrlBEod4VjIAvuvoCGsdAz/3NQ39MkyD0cn9JvmYqH7Gswmi3lz80V1NA4Ob4wWARcDw=="
+  "signature": "2cHuyahGcjraUeXbwccBt1/zYsg1kMZITsD5M+i8nBevp7FuI1a65GVdEVn3f9S0Ys7o8hF+exQguMWskj11DQ=="
 }
