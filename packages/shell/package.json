@@ -1,6 +1,6 @@
 {
   "name": "@matiq-solutions/shell",
-  "version": "0.1.10",
+  "version": "0.1.11",
   "main": "index.cjs",
   "license": "SEE LICENSE IN LICENSE",
   "files": [

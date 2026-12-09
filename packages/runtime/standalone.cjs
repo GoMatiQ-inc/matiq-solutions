@@ -2,7 +2,8 @@ const { app, BrowserWindow, ipcMain, dialog } = require("electron");
 const fs = require("node:fs/promises"), path = require("node:path");
 const { validateManifest } = require("@matiq-solutions/sdk");
 const { acquireToolLease } = require("./tool-lease.cjs");
-async function launch({ root, profile }) {
+const { chromeWindowOptions, attachChromeSync } = require("./window-chrome.cjs");
+async function launch({ root, profile, appearance = "system" }) {
   const manifest = validateManifest(JSON.parse(await fs.readFile(path.join(root, "matiq-tool.json"), "utf8")));
   app.setName(manifest.name);
   if (profile) app.setPath("userData", profile);
@@ -12,10 +13,11 @@ async function launch({ root, profile }) {
   const lease = await acquireToolLease({ root:leaseRoot,id:manifest.id,owner:app.getName() });
   const dataDir = app.getPath("userData");
   await fs.mkdir(dataDir, { recursive: true, mode: 0o700 });
-  const window = new BrowserWindow({
-    width:1120,height:820,title:manifest.name,backgroundColor:"#fff",
+  const window = new BrowserWindow(chromeWindowOptions({
+    width:1180,height:840,minWidth:760,minHeight:560,title:manifest.name,appearance,
     webPreferences:{preload:path.join(root,manifest.preload),contextIsolation:true,nodeIntegration:false,sandbox:true},
-  });
+  }));
+  const chromeSync = attachChromeSync(window, { getAppearance: () => appearance });
   const contents=window.webContents,channels=[],listeners=[],requests=new Set();
   let quitting=false,closing=false,checking=false,frozen;
   contents.setWindowOpenHandler(()=>({action:"deny"}));
@@ -67,6 +69,7 @@ async function launch({ root, profile }) {
     instance=await require(path.join(root,manifest.adapter)).activate(host);
     if(typeof instance?.status!=="function"||typeof instance?.dispose!=="function")throw Error("Tool must provide status() and dispose().");
     await require("@matiq-solutions/shell").apply(contents);
+    chromeSync.sync();
     activating=false;
   } catch(error) {
     activating=false;activationFailed=true;closing=true;

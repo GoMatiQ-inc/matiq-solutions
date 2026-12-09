@@ -4,7 +4,9 @@ let state = null,
   page = "library",
   selected = null,
   detail = null,
-  settingsApp = "general";
+  settingsApp = "general",
+  sidebarCollapsed = false;
+
 function element(tag, text, cls) {
   const n = document.createElement(tag);
   if (text !== undefined) n.textContent = text;
@@ -122,6 +124,12 @@ async function go(next) {
   detail = null;
   settingsApp = "general";
 }
+async function setSidebarCollapsed(next) {
+  sidebarCollapsed = Boolean(next);
+  $("#frame").dataset.sidebarCollapsed = String(sidebarCollapsed);
+  $("#sidebar-expand").hidden = !sidebarCollapsed;
+  await api.request("sidebar", { collapsed: sidebarCollapsed });
+}
 function management(tool) {
   const installed = state.installed.tools[tool.id],
     c = element("article", undefined, "card");
@@ -186,6 +194,36 @@ function management(tool) {
   c.append(row);
   return c;
 }
+function renderSidebar() {
+  const isSettings = selected ? state.viewMode === "settings" : page === "settings";
+  for (const b of document.querySelectorAll(".mq-sidebar [data-page]")) {
+    const active =
+      (!selected && b.dataset.page === page) ||
+      (isSettings && b.dataset.page === "settings");
+    if (active) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  }
+
+  const list = $("#sidebar-apps");
+  list.replaceChildren();
+  const enabledTools = allInstalled().filter((t) => t.enabled !== false);
+  for (const t of enabledTools) {
+    const item = button("", () => openTool(t.id));
+    item.className = "mq-nav-item";
+    if (selected === t.id && !isSettings) item.setAttribute("aria-current", "page");
+    const icon = element("span", undefined, "mq-nav-icon");
+    icon.append(window.matiqIcon(t.id.split(".").at(-1)));
+    item.append(icon, element("span", shortName(t)));
+    list.append(item);
+  }
+  if (!enabledTools.length) {
+    list.append(
+      element("p", "No tools installed yet.", "mq-sidebar-empty"),
+    );
+  }
+
+  $("#sidebar-version").textContent = `v${state.version} · ${state.target}`;
+}
 function render() {
   if (!state) return;
   const current = selected && state.installed.tools[selected],
@@ -194,15 +232,19 @@ function render() {
     page = isSettings ? "settings" : "tool";
     if (isSettings) settingsApp = selected;
   }
+
+  renderSidebar();
+
   $("#title").textContent = isSettings
     ? "Settings"
     : current
       ? shortName(current)
       : {
-          library: "My tools",
+          library: "My Tools",
           marketplace: "Marketplace",
           updates: "Downloads & updates",
-        }[page] || "My tools";
+        }[page] || "My Tools";
+
   const nav = $("#tool-navigation");
   nav.replaceChildren();
   nav.setAttribute(
@@ -219,6 +261,7 @@ function render() {
       b.disabled = item.disabled;
       nav.append(b);
     }
+
   const gear = $("#app-settings");
   gear.hidden = !current || isSettings;
   gear.setAttribute(
@@ -227,12 +270,14 @@ function render() {
   );
   gear.title = gear.getAttribute("aria-label");
   gear.onclick = () => run(() => openTool(selected, true));
+
   const apps = $("#installed-apps");
   apps.replaceChildren();
   for (const t of allInstalled().filter((t) => t.enabled !== false))
     apps.append(tile(t, "mq-app-tile"));
   if (!apps.children.length)
     apps.append(element("p", "Add or enable apps in Marketplace.", "caption"));
+
   const tabs = $("#settings-tabs");
   tabs.hidden = !isSettings;
   tabs.replaceChildren();
@@ -247,12 +292,14 @@ function render() {
       tabs.append(b);
     }
   }
+
   const root = $("#content");
   root.replaceChildren();
   root.hidden = Boolean(selected);
   $("#cancel-download").hidden = !state.canCancelDownload;
   $("#activity").textContent = state.activity || "";
   if (selected) return;
+
   if (page === "library") {
     const intro = element("div", undefined, "mq-home-intro");
     intro.append(
@@ -264,15 +311,22 @@ function render() {
     for (const t of allInstalled().filter((t) => t.enabled !== false))
       grid.append(tile(t, "mq-home-app"));
     root.append(grid);
-    if (!grid.children.length)
-      root.append(
+    if (!grid.children.length) {
+      const empty = element("div", undefined, "card");
+      empty.append(
+        element("h3", "No tools installed yet"),
         element(
           "p",
           "No tools installed. Browse the marketplace to choose your first tool.",
         ),
-        button("Browse marketplace", () => go("marketplace"), true),
       );
+      const actions = element("div", undefined, "actions");
+      actions.append(button("Browse marketplace", () => go("marketplace"), true));
+      empty.append(actions);
+      root.append(empty);
+    }
   }
+
   if (page === "marketplace") {
     if (detail) {
       const tool = available().find((t) => t.id === detail);
@@ -384,12 +438,21 @@ function render() {
     filter.onchange = results;
     results();
   }
+
   if (page === "updates") {
     root.append(
       element("h2", "Updates for your installed tools."),
-      button("Check for updates", () => api.request("updates.check")),
+      element(
+        "p",
+        "New tools are never automatically installed. Restart waits for active work to finish.",
+      ),
+    );
+    const actions = element("div", undefined, "actions");
+    actions.append(
+      button("Check for updates", () => api.request("updates.check"), true),
       button("Restart to apply updates", () => api.request("restart")),
     );
+    root.append(actions);
     for (const t of state.updates) {
       const c = element("article", undefined, "card");
       c.append(
@@ -400,19 +463,38 @@ function render() {
     }
     if (!state.updates.length)
       root.append(element("p", "No newer compatible updates are available."));
-    root.append(
-      element(
-        "p",
-        "New tools are never automatically installed. Restart waits for active work to finish.",
-      ),
-    );
   }
+
   if (page === "settings") {
     if (settingsApp !== "general") {
       root.append(element("p", "This app has no additional settings."));
       return;
     }
-    root.append(element("h2", "Local by default."));
+    root.append(element("h2", "General"));
+
+    const appearanceBlock = element("section", undefined, "mq-settings-block");
+    appearanceBlock.append(
+      element("h3", "Appearance"),
+      element("p", "Choose how MatiQ Solutions and hosted tools look on this device."),
+    );
+    const appearanceGrid = element("div", undefined, "mq-appearance-grid");
+    const currentAppearance = state.settings.appearance || "system";
+    for (const [value, label, iconName] of [
+      ["light", "Light", "sun"],
+      ["dark", "Dark", "moon"],
+      ["system", "System", "monitor"],
+    ]) {
+      const card = button("", () =>
+        api.request("settings", { appearance: value }),
+      );
+      card.className = "mq-appearance-card";
+      card.setAttribute("aria-pressed", String(currentAppearance === value));
+      card.append(window.matiqIcon(iconName), element("span", label));
+      appearanceGrid.append(card);
+    }
+    appearanceBlock.append(appearanceGrid);
+    root.append(appearanceBlock);
+
     const label = element("label", undefined, "setting"),
       check = element("input");
     check.type = "checkbox";
@@ -425,36 +507,61 @@ function render() {
         " Download compatible updates for installed tools automatically",
       ),
     );
-    root.append(
-      label,
+    root.append(label);
+
+    const infoCard = element("article", undefined, "card");
+    infoCard.append(
+      element("h3", "Local by default"),
       element(
         "p",
         "Projects and models stay on this computer. Uninstalling tools preserves your work.",
       ),
-      button("Downloads & updates", () => go("updates")),
-      element("p", "Suite version " + state.version + " · " + state.target),
+      element("p", "Suite version " + state.version + " · " + state.target, "caption"),
       element("p", state.appUpdate.message, "caption"),
+    );
+    const infoActions = element("div", undefined, "actions");
+    infoActions.append(
+      button("Downloads & updates", () => go("updates")),
       button("Check for app updates", () => api.request("app.update.check")),
     );
     if (state.appUpdate.status === "available")
-      root.append(
-        button("Download app update", () => api.request("app.update.download")),
-      );
-    if (state.appUpdate.status === "ready")
-      root.append(
-        button("Restart to update app", () =>
-          api.request("app.update.install"),
+      infoActions.append(
+        button(
+          "Download app update",
+          () => api.request("app.update.download"),
+          true,
         ),
       );
+    if (state.appUpdate.status === "ready")
+      infoActions.append(
+        button(
+          "Restart to update app",
+          () => api.request("app.update.install"),
+          true,
+        ),
+      );
+    infoCard.append(infoActions);
+    root.append(infoCard);
   }
 }
+
 async function refresh() {
   state = await api.request("state");
   selected = state.selected;
   render();
 }
+
+for (const el of document.querySelectorAll("[data-icon]")) {
+  el.append(window.matiqIcon(el.dataset.icon));
+}
+$("#sidebar-collapse").append(window.matiqIcon("sidebar"));
+$("#sidebar-expand").append(window.matiqIcon("sidebar"));
 $("#launcher").append(window.matiqIcon("launcher"));
 $("#app-settings").append(window.matiqIcon("settings"));
+
+$("#sidebar-collapse").onclick = () => run(() => setSidebarCollapsed(true));
+$("#sidebar-expand").onclick = () => run(() => setSidebarCollapsed(false));
+
 $("#app-launcher").addEventListener("toggle", (e) => {
   const open = e.newState === "open";
   $("#launcher").setAttribute("aria-expanded", String(open));
@@ -463,10 +570,12 @@ $("#app-launcher").addEventListener("toggle", (e) => {
     $("#error").textContent = error.message;
   });
 });
+
 $(".mq-home").onclick = () => run(() => go("library"));
 for (const b of document.querySelectorAll("[data-page]"))
   b.onclick = () => run(() => go(b.dataset.page));
 $("#cancel-download").onclick = () => run(() => api.request("download.cancel"));
+
 api.onEvent((e) => {
   if (e.type === "activity") $("#activity").textContent = e.message;
   else refresh().catch(showError);

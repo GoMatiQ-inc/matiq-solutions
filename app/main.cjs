@@ -18,6 +18,11 @@ const {
   updatesFor,
 } = require("@matiq-solutions/runtime");
 const { ToolHost } = require("@matiq-solutions/runtime/tool-host.cjs");
+const {
+  chromeWindowOptions,
+  attachChromeSync,
+  normalizeAppearance,
+} = require("@matiq-solutions/runtime/window-chrome.cjs");
 const CATALOG_URL =
   "https://raw.githubusercontent.com/GoMatiQ-inc/matiq-solutions/catalog/catalog.signed.json";
 async function launch(options = {}) {
@@ -39,7 +44,7 @@ async function launch(options = {}) {
   await store.activatePending();
   const settingsFile = path.join(root, "settings.json"),
     catalogFile = path.join(root, "catalog.json");
-  let settings = { autoUpdates: true };
+  let settings = { autoUpdates: true, appearance: "system" };
   try {
     settings = {
       ...settings,
@@ -80,20 +85,22 @@ async function launch(options = {}) {
     if (e.code !== "ENOENT")
       catalogStatus = "Cached marketplace unavailable: " + e.message;
   }
-  const window = new BrowserWindow({
-    width: 1220,
-    height: 860,
-    minWidth: 840,
-    minHeight: 650,
-    title: "MatiQ Solutions",
-    backgroundColor: "#ffffff",
-    webPreferences: {
-      preload: path.join(__dirname, "preload.cjs"),
-      contextIsolation: true,
-      nodeIntegration: false,
-      sandbox: true,
-    },
-  });
+  const window = new BrowserWindow(
+    chromeWindowOptions({
+      width: 1240,
+      height: 860,
+      minWidth: 860,
+      minHeight: 650,
+      title: "MatiQ Solutions",
+      appearance: settings.appearance,
+      webPreferences: {
+        preload: path.join(__dirname, "preload.cjs"),
+        contextIsolation: true,
+        nodeIntegration: false,
+        sandbox: true,
+      },
+    }),
+  );
   window.setMenuBarVisibility(false);
   if (process.platform === "darwin")
     Menu.setApplicationMenu(
@@ -115,7 +122,13 @@ async function launch(options = {}) {
     store,
     dataRoot: root,
     sharedModelRoot: options.sharedModelRoot,
+    getAppearance: () => settings.appearance,
+    sidebarWidth: 232,
     emit: (event) => send(event),
+  });
+  const chromeSync = attachChromeSync(window, {
+    getAppearance: () => settings.appearance,
+    getExtraContents: () => [...host.running.values()],
   });
   const prepareExit = () =>
     require("./lifecycle.cjs").prepareShutdown({
@@ -435,12 +448,38 @@ async function launch(options = {}) {
         return true;
       case "updates.check":
         return checkUpdates();
-      case "settings":
-        if (typeof args.autoUpdates !== "boolean")
-          throw Error("Choose whether automatic downloads are enabled.");
-        settings.autoUpdates = args.autoUpdates;
+      case "sidebar": {
+        if (typeof args.collapsed === "boolean") {
+          host.setSidebarWidth(args.collapsed ? 0 : 232);
+          return true;
+        }
+        if (typeof args.width === "number" && Number.isFinite(args.width) && args.width >= 0) {
+          host.setSidebarWidth(args.width);
+          return true;
+        }
+        throw Error("Choose whether the sidebar is collapsed.");
+      }
+      case "settings": {
+        let changed = false;
+        if (args.autoUpdates !== undefined) {
+          if (typeof args.autoUpdates !== "boolean")
+            throw Error("Choose whether automatic downloads are enabled.");
+          settings.autoUpdates = args.autoUpdates;
+          changed = true;
+        }
+        if (args.appearance !== undefined) {
+          const next = normalizeAppearance(args.appearance);
+          if (next !== args.appearance)
+            throw Error("Choose light, dark, or system appearance.");
+          settings.appearance = next;
+          chromeSync.sync();
+          changed = true;
+        }
+        if (!changed)
+          throw Error("Choose a setting to update.");
         await saveSettings();
         return true;
+      }
       case "restart":
         await prepareExit();
         app.relaunch();

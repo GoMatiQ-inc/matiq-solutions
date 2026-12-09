@@ -1,4 +1,4 @@
-/* Shared compact hosted layout; standalone applications retain their own shell. */
+/* Shared hosted layout inside MatiQ Solutions; standalone apps keep their floating sidebar. */
 .sidebar {
   display: none !important;
 }
@@ -6,14 +6,30 @@
   margin: 0 !important;
   width: 100% !important;
   min-height: 0 !important;
+  background: transparent !important;
 }
-.workspace > main {
-  padding: 18px 22px !important;
-  max-width: none !important;
+.workspace > header,
+.workspace > footer {
+  display: none !important;
+}
+html[data-platform="darwin"],
+html[data-platform="darwin"] body {
+  background: transparent !important;
+}
+/* Host window already paints base glass & warm ambient glow behind the WebContentsView */
+html[data-platform="darwin"] body::before,
+body::after {
+  display: none !important;
 }
 body {
   font-size: 14px !important;
   line-height: 1.5 !important;
+  min-height: 0 !important;
+}
+.workspace > main {
+  padding: 18px 24px !important;
+  max-width: none !important;
+  background: transparent !important;
 }
 h1,
 h2 {
@@ -30,15 +46,17 @@ textarea {
   font-size: 14px !important;
 }
 button {
-  padding: 6px 10px !important;
+  padding: 6px 12px !important;
 }
 .intro {
   margin-bottom: 16px;
 }
 .record-panel {
-  padding: 14px;
-  border-radius: 8px;
-  background: white;
+  padding: 16px;
+  border-radius: var(--mq-radius-card);
+  background: var(--mq-card-bg);
+  border: 1px solid var(--mq-line);
+  box-shadow: var(--mq-glass-rim);
 }
 .record-top .caption {
   margin: 4px 0 10px;
@@ -79,7 +97,7 @@ label {
 }
 input:not([type="checkbox"]),
 select {
-  padding: 7px 9px;
+  padding: 7px 10px;
 }
 .field-row {
   gap: 8px;
@@ -117,13 +135,17 @@ select {
 }
 .chat-layout .composer {
   padding: 12px 14px 10px;
-  border-radius: 14px;
-  box-shadow: none;
+  border-radius: var(--mq-radius-card);
+  background: var(--mq-input-bg);
+  border: 1px solid var(--mq-line-strong);
+  box-shadow: var(--mq-glass-rim), var(--mq-glass-lift);
 }
 .chat-layout .composer textarea {
   min-height: 48px;
   padding: 0 !important;
   font-size: 15px !important;
+  background: transparent;
+  border: 0;
 }
 .composer-controls {
   gap: 6px;
@@ -156,6 +178,9 @@ select {
 .panel {
   padding: 16px;
   margin: 16px 0;
+  border-radius: var(--mq-radius-card);
+  background: var(--mq-card-bg);
+  border: 1px solid var(--mq-line);
 }
 .row {
   padding: 12px 0;
@@ -173,12 +198,4 @@ select {
   .record-actions {
     flex-wrap: wrap;
   }
-}
-
-.workspace > header,
-.workspace > footer {
-  display: none !important;
-}
-body {
-  min-height: 0 !important;
 }

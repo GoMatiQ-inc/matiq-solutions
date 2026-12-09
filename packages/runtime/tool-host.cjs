@@ -2,8 +2,13 @@ const { app, WebContentsView, session, ipcMain, dialog } = require("electron");
 const fs = require("node:fs/promises"),
   path = require("node:path");
 const { frameGuard } = require("./trusted-frame.cjs");
+const {
+  resolveTheme,
+  applyChromeAttributes,
+  applyViewBackground,
+} = require("./window-chrome.cjs");
 class ToolHost {
-  constructor({ window, store, dataRoot, emit, sharedModelRoot }) {
+  constructor({ window, store, dataRoot, emit, sharedModelRoot, getAppearance = () => "system", sidebarWidth = 232 }) {
     this.leaseRoot = path.join(
       app.getPath("appData"),
       "MatiQ Solutions",
@@ -14,6 +19,8 @@ class ToolHost {
     this.dataRoot = dataRoot;
     this.sharedModelRoot = sharedModelRoot;
     this.emit = emit;
+    this.getAppearance = getAppearance;
+    this.sidebarWidth = sidebarWidth;
     this.running = new Map();
     this.opening = new Map();
     this.closing = new Map();
@@ -23,17 +30,24 @@ class ToolHost {
     this.overlay = false;
     this.window.on("resize", () => this.layout());
   }
+  setSidebarWidth(width) {
+    if (Number.isFinite(width) && width >= 0) {
+      this.sidebarWidth = Math.round(width);
+      this.layout();
+    }
+  }
   layout() {
     const [width, height] = this.window.getContentSize();
-    const y = this.viewMode === "settings" ? 108 : 48;
+    const x = Math.max(0, Math.min(width - 1, this.sidebarWidth));
+    const y = this.viewMode === "settings" ? 104 : 48;
     for (const [id, t] of this.running) {
       t.view.setVisible(id === this.selected && !this.overlay);
       t.instance.onVisibility?.(id === this.selected && !this.overlay);
       t.view.setBounds({
-        x: 0,
+        x,
         y,
-        width: Math.max(1, width),
-        height: Math.max(1, height - y - 36),
+        width: Math.max(1, width - x),
+        height: Math.max(1, height - y - 32),
       });
     }
   }
@@ -116,6 +130,7 @@ class ToolHost {
         backgroundThrottling: false,
       },
     });
+    applyViewBackground(view, { theme: resolveTheme(this.getAppearance()) });
     const contents = view.webContents,
       handlers = [],
       listeners = [];
@@ -230,6 +245,10 @@ class ToolHost {
       )
         throw Error("Tool must provide status() and dispose().");
       await require("@matiq-solutions/shell").apply(contents, { suite: true });
+      await applyChromeAttributes(contents, {
+        theme: resolveTheme(this.getAppearance()),
+        fullscreen: this.window.isFullScreen(),
+      });
       await require("@matiq-solutions/shell/navigation.cjs").prepare(contents);
       this.running.set(id, {
         id,

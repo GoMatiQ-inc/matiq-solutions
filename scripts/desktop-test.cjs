@@ -125,7 +125,7 @@ const {
     }
     async function waitOverlay(value){for(let i=0;i<100;i++){if(await app.evaluate(()=>globalThis.fixtureSuite.host.overlay)===value)return;await new Promise(r=>setTimeout(r,20));}assert.fail('Launcher must synchronize native view visibility.');}
     async function menuPage(name){await page.getByRole('button',{name:'Open app launcher',exact:true}).click();await page.getByRole('dialog',{name:'Installed apps'}).getByRole('button',{name,exact:true}).click();}
-    async function overview(name){await menuPage('Marketplace');await page.getByRole('button',{name,exact:true}).click();}
+    async function overview(name){await menuPage('Marketplace');await page.getByRole('table',{name:'Available tools'}).getByRole('button',{name,exact:true}).click();}
     let page = await launch();
     await page
       .getByText(
@@ -194,17 +194,17 @@ const {
     await page.getByRole('navigation',{name:'Settings sections'}).getByRole('button',{name:'Local document',exact:true}).waitFor();
     await tool.getByRole('heading',{name:'Fixture preferences',exact:true}).waitFor();
     await tool.getByLabel('Display label',{exact:true}).fill('Retain settings view');
-    assert.equal((await app.evaluate(()=>globalThis.fixtureSuite.host.running.get('com.matiq.fixture').view.getBounds())).y,108);
+    assert.equal((await app.evaluate(()=>globalThis.fixtureSuite.host.running.get('com.matiq.fixture').view.getBounds())).y,104);
     await menuPage('Settings');
     await page.getByRole('button',{name:'Solutions',exact:true}).waitFor();
     assert.equal((await page.evaluate(()=>window.solutions.request('state'))).selected,null);
     await page.getByRole('navigation',{name:'Settings sections'}).getByRole('button',{name:'Local document',exact:true}).click();
     await tool.getByRole('heading',{name:'Fixture preferences',exact:true}).waitFor();
     assert.equal(await tool.getByLabel('Display label',{exact:true}).inputValue(),'Retain settings view');
-    await menuPage('Marketplace');await page.getByRole('button',{name:'Local document',exact:true}).click();await page.getByRole('button',{name:'Open',exact:true}).click();
+    await menuPage('Marketplace');await page.getByRole('table',{name:'Available tools'}).getByRole('button',{name:'Local document',exact:true}).click();await page.getByRole('button',{name:'Open',exact:true}).click();
     await tool.getByLabel('Document',{exact:true}).waitFor({state:'visible'});
     const viewBounds=await app.evaluate(()=>globalThis.fixtureSuite.host.running.get('com.matiq.fixture').view.getBounds());
-    assert.equal(viewBounds.x,0);assert.equal(viewBounds.y,48);
+    assert.equal(viewBounds.x,232);assert.equal(viewBounds.y,48);
     await tool
       .getByLabel("Document", { exact: true })
       .fill("Saved through installed tool, outside the suite source.");
