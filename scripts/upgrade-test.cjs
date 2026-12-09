@@ -37,7 +37,7 @@ async function hash(file){const digest=createHash("sha256");for await(const chun
   const env={...process.env};for(const name of Object.keys(env))if(/^(CSC_|APPLE_)|^(MATIQ_TOOL_SIGNING_KEY|GH_TOKEN|GITHUB_TOKEN)$/.test(name))delete env[name];
   app=await electron.launch({executablePath:executable,args:[],env});owned=lifecycle.capture(app.process());for(const stream of [app.process().stdout,app.process().stderr])stream?.on("data",chunk=>{runtimeLog=(runtimeLog+chunk).slice(-20000);});
   assert.equal(await fs.realpath(await app.evaluate(({app})=>app.getPath("userData"))),await fs.realpath(profile));
-  const page=await app.firstWindow();page.setDefaultTimeout(15000);await page.getByRole("button",{name:"Upgrade document",exact:true}).click();
+  const page=await app.firstWindow();page.setDefaultTimeout(15000);await page.locator("#content").getByRole("button",{name:"Upgrade document",exact:true}).click();
   const tool=await waitFor(()=>app.context().pages().find(p=>p.url().includes("/src/index.html")),"Installed SDK workspace");
   const setup=tool.getByRole("dialog",{name:"Upgrade document setup",exact:true});await setup.waitFor();
   for(let index=0;index<2;index++){await setup.getByRole("checkbox").check();await setup.getByRole("button",{name:"Continue",exact:true}).click();}
@@ -59,7 +59,7 @@ async function hash(file){const digest=createHash("sha256");for await(const chun
   app=await electron.launch({executablePath:executable,args:[],env});owned=lifecycle.capture(app.process());
   const replacement=await app.firstWindow();replacement.setDefaultTimeout(15000);
   assert.equal(await app.evaluate(({app})=>app.getVersion()),targetVersion);
-  await replacement.getByRole("button",{name:"Upgrade document",exact:true}).click();
+  await replacement.locator("#content").getByRole("button",{name:"Upgrade document",exact:true}).click();
   const retained=await waitFor(()=>app.context().pages().find(p=>p.url().includes("/src/index.html")),"Retained SDK workspace after replacement");
   await expect(retained.getByLabel("Document",{exact:true})).toHaveValue(marker);
   assert.equal((await replacement.evaluate(()=>window.solutions.request("state"))).settings.autoUpdates,false);
