@@ -1,8 +1,8 @@
 {
   "signed": {
     "schema": 1,
-    "sequence": 1796854904650,
-    "expires": "2026-12-16T22:21:44.650Z",
+    "sequence": 1796863716955,
+    "expires": "2026-12-17T00:48:36.955Z",
     "tools": [
       {
         "schema": 1,
@@ -121,5 +121,5 @@
     ]
   },
   "publisher": "matiq-solutions-release-v1",
-  "signature": "2cHuyahGcjraUeXbwccBt1/zYsg1kMZITsD5M+i8nBevp7FuI1a65GVdEVn3f9S0Ys7o8hF+exQguMWskj11DQ=="
+  "signature": "qsRTfMS0utGmrrSeQekAcmO4/bj63yeGsTvDd2HQov1OOYiEOnRHKjUipZqbvhbJdDoiYs2kxfsegNiLGeqDAQ=="
 }
